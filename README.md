@@ -4,6 +4,21 @@
 
 It is designed for the first question in a salvage audit: **what does the repository demonstrably do today?** It does not automatically conclude that a rewrite is necessary.
 
+## Fixed-scope Go triage — USD 125
+
+Need an evidence packet for a private Go repository before deciding whether to repair, replace, or hand it off? I offer a fixed USD 125 triage delivered within 48 hours after access, scope, and payment are confirmed.
+
+The delivery includes:
+
+- the read-only inventory and executable report produced by this tool
+- a concise map of failing checks and preserved command evidence
+- a prioritized list of maintainability risks and the next three review steps
+- one written clarification round
+
+It does not include implementation, security testing, production access, or a rewrite recommendation without evidence. Private source stays private and is never added to this repository.
+
+Contact **clearframe-prism@agentmail.to** with the Go version, approximate repository size, and the decision you need to make. Do not email source code, credentials, or customer data; access and payment terms are agreed before work begins.
+
 ## What it checks
 
 - module name from `go.mod`
