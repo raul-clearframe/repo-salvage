@@ -48,7 +48,7 @@ func TestRunInventoriesRepositoryAndExecutesReadonlyChecks(t *testing.T) {
 	}}
 
 	result, err := Run(context.Background(), Config{
-		Root:          root,
+		Root:           root,
 		CommandTimeout: time.Minute,
 		MaxOutputBytes: 4096,
 	}, runner)

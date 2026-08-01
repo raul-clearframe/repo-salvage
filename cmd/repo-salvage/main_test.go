@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -25,6 +28,18 @@ func TestParseOptionsRejectsUnknownFormat(t *testing.T) {
 	_, err := parseOptions([]string{"--format", "xml"})
 	if err == nil || !strings.Contains(err.Error(), "format") {
 		t.Fatalf("parseOptions() error = %v, want format validation error", err)
+	}
+}
+
+func TestParseOptionsRejectsInvalidBoundsAndExtraPaths(t *testing.T) {
+	for _, args := range [][]string{
+		{"--timeout", "0s"},
+		{"--max-output", "0"},
+		{"first", "second"},
+	} {
+		if _, err := parseOptions(args); err == nil {
+			t.Fatalf("parseOptions(%v) error = nil, want validation error", args)
+		}
 	}
 }
 
@@ -60,4 +75,60 @@ func TestRunReturnsNonzeroWhenAuditCannotStart(t *testing.T) {
 	if !strings.Contains(stderr.String(), "not a Go module") {
 		t.Fatalf("stderr = %q", stderr.String())
 	}
+}
+
+func TestRunWritesMarkdownToRequestedFile(t *testing.T) {
+	outputPath := filepath.Join(t.TempDir(), "triage.md")
+	auditFn := func(context.Context, audit.Config, audit.Runner) (audit.Result, error) {
+		return audit.Result{SchemaVersion: "1.0", Module: "example.com/widget"}, nil
+	}
+
+	exitCode := run([]string{"--output", outputPath, "/repo"}, io.Discard, io.Discard, auditFn)
+
+	if exitCode != 0 {
+		t.Fatalf("run() exitCode = %d, want 0", exitCode)
+	}
+	payload, err := os.ReadFile(outputPath)
+	if err != nil {
+		t.Fatalf("ReadFile(%q): %v", outputPath, err)
+	}
+	if !strings.Contains(string(payload), "example.com/widget") {
+		t.Fatalf("output = %q, want module", payload)
+	}
+}
+
+func TestRunReportsOutputFailures(t *testing.T) {
+	auditFn := func(context.Context, audit.Config, audit.Runner) (audit.Result, error) {
+		return audit.Result{SchemaVersion: "1.0", Module: "example.com/widget"}, nil
+	}
+
+	t.Run("file", func(t *testing.T) {
+		stderr := &bytes.Buffer{}
+		exitCode := run([]string{"--output", t.TempDir()}, io.Discard, stderr, auditFn)
+		if exitCode != 1 || !strings.Contains(stderr.String(), "write report") {
+			t.Fatalf("exitCode = %d, stderr = %q", exitCode, stderr.String())
+		}
+	})
+
+	t.Run("stdout", func(t *testing.T) {
+		stderr := &bytes.Buffer{}
+		exitCode := run(nil, failingWriter{}, stderr, auditFn)
+		if exitCode != 1 || !strings.Contains(stderr.String(), "write output") {
+			t.Fatalf("exitCode = %d, stderr = %q", exitCode, stderr.String())
+		}
+	})
+}
+
+func TestRunRejectsInvalidOptions(t *testing.T) {
+	stderr := &bytes.Buffer{}
+	exitCode := run([]string{"--format", "xml"}, io.Discard, stderr, audit.Run)
+	if exitCode != 2 || !strings.Contains(stderr.String(), "unsupported format") {
+		t.Fatalf("exitCode = %d, stderr = %q", exitCode, stderr.String())
+	}
+}
+
+type failingWriter struct{}
+
+func (failingWriter) Write([]byte) (int, error) {
+	return 0, errors.New("write failed")
 }
