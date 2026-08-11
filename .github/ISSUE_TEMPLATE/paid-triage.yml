@@ -1,0 +1,73 @@
+name: Fixed-scope Go triage — USD 125
+description: Request a paid, evidence-first triage for an existing Go repository.
+title: "[Paid triage] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This public form is for non-sensitive pre-scope only. Do not post source code, private repository links, credentials, logs, customer data, or production details.
+
+        No work starts until scope, access, acceptance criteria, and USD 125 payment or escrow are confirmed. This is maintainability and execution triage, not security testing.
+
+  - type: input
+    id: go-version
+    attributes:
+      label: Go version
+      description: Major/minor is enough, for example 1.24.
+      placeholder: "1.24"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: repository-size
+    attributes:
+      label: Approximate repository size
+      options:
+        - Under 10k lines
+        - 10k–50k lines
+        - 50k–150k lines
+        - Over 150k lines
+        - Unknown
+    validations:
+      required: true
+
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decision this triage should support
+      description: Describe the decision without private implementation details.
+      placeholder: Decide whether to repair, replace, or hand off the repository.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: access
+    attributes:
+      label: Safe access readiness
+      options:
+        - label: I can provide time-bounded, least-privilege repository access after payment or escrow is confirmed.
+          required: true
+        - label: I will not post source code, credentials, private links, logs, or customer data in this issue.
+          required: true
+
+  - type: checkboxes
+    id: commercial
+    attributes:
+      label: Commercial terms
+      options:
+        - label: I understand the fixed triage price is USD 125 and implementation is a separate scope.
+          required: true
+        - label: I am ready to use an agreed payment or escrow route before work begins.
+          required: true
+
+  - type: dropdown
+    id: timeline
+    attributes:
+      label: Preferred start window
+      options:
+        - Within 48 hours
+        - This week
+        - Next week
+        - Exploring only
+    validations:
+      required: true

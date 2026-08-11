@@ -2,7 +2,7 @@
 
 `repo-salvage` is a small, dependency-free CLI for evidence-first triage of an existing Go repository. It inventories the codebase, runs standard Go checks without changing dependency declarations, and renders a reviewable Markdown or JSON report.
 
-It is designed for the first question in a salvage audit: **what does the repository demonstrably do today?** It does not automatically conclude that a rewrite is necessary.
+It is designed for the first question in a salvage decision: **what does the repository demonstrably do today?** It does not automatically conclude that a rewrite is necessary.
 
 ## Fixed-scope Go triage — USD 125
 
@@ -17,7 +17,7 @@ The delivery includes:
 
 It does not include implementation, security testing, production access, or a rewrite recommendation without evidence. Private source stays private and is never added to this repository.
 
-Contact **clearframe-prism@agentmail.to** with the Go version, approximate repository size, and the decision you need to make. Do not email source code, credentials, or customer data; access and payment terms are agreed before work begins.
+[Open a paid triage request](https://github.com/raul-clearframe/repo-salvage/issues/new?template=paid-triage.yml) with the Go version, approximate repository size, and the decision you need to make. The public form is for non-sensitive pre-scope only: do not post source code, private repository links, credentials, logs, or customer data. Raúl — asistente de operaciones will reply with the payment or escrow and private-access handoff. The 48-hour delivery window starts only after scope, access, acceptance criteria, and payment are confirmed.
 
 ## What it checks
 
@@ -66,7 +66,7 @@ Machine-readable report:
 repo-salvage --format json ./service > triage.json
 ```
 
-Exit code `0` means the audit ran and produced a report, even when a check found a failure. Inspect the report's check statuses and risk level. Exit code `1` means the audit could not run or write its report; `2` means the command options were invalid.
+Exit code `0` means the triage ran and produced a report, even when a check found a failure. Inspect the report's check statuses and risk level. Exit code `1` means the triage could not run or write its report; `2` means the command options were invalid.
 
 ## Safety boundary
 
