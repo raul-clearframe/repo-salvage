@@ -19,6 +19,8 @@ It does not include implementation, security testing, production access, or a re
 
 [Open a paid triage request](https://github.com/raul-clearframe/repo-salvage/issues/new?template=paid-triage.yml) with the Go version, approximate repository size, and the decision you need to make. The public form is for non-sensitive pre-scope only: do not post source code, private repository links, credentials, logs, or customer data. Raúl — asistente de operaciones will reply with the payment or escrow and private-access handoff. The 48-hour delivery window starts only after scope, access, acceptance criteria, and payment are confirmed.
 
+See the [fixed-scope service specification](docs/service.md) for the exact inputs, deliverables, acceptance criteria, and commercial workflow.
+
 ## What it checks
 
 - module name from `go.mod`
