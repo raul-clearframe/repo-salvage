@@ -31,11 +31,19 @@ func Markdown(result audit.Result) string {
 	fmt.Fprintln(&report)
 	for _, check := range result.Checks {
 		fmt.Fprintf(&report, "### %s — %s\n\n", check.Name, strings.ToUpper(string(check.Status)))
-		fmt.Fprintf(&report, "Command: `%s`  \n", check.Command)
+		fmt.Fprintf(&report, "Command: `%s`\n\n", check.Command)
 		fmt.Fprintf(&report, "Exit code: `%d` · Duration: `%d ms`\n", check.ExitCode, check.DurationMS)
-		if check.Output != "" {
+		output := strings.TrimRight(check.Output, "\r\n")
+		if output != "" {
 			fmt.Fprintln(&report)
-			fmt.Fprintln(&report, "    "+strings.ReplaceAll(check.Output, "\n", "\n    "))
+			for _, line := range strings.Split(output, "\n") {
+				line = strings.TrimRight(line, " \t\r")
+				if line == "" {
+					fmt.Fprintln(&report)
+					continue
+				}
+				fmt.Fprintln(&report, "    "+line)
+			}
 		}
 		fmt.Fprintln(&report)
 	}

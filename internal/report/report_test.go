@@ -17,7 +17,7 @@ func fixtureResult() audit.Result {
 		GeneratedAt:   time.Date(2026, 8, 1, 15, 0, 0, 0, time.UTC),
 		Metrics:       audit.Metrics{Packages: 2, GoFiles: 4, TestFiles: 2, Lines: 80, Todos: 1},
 		Checks: []audit.Check{
-			{Name: "go test", Status: audit.StatusFail, ExitCode: 1, DurationMS: 25, Output: "FAIL TestInvariant"},
+			{Name: "go test", Status: audit.StatusFail, ExitCode: 1, DurationMS: 25, Output: "FAIL TestInvariant\n"},
 			{Name: "go vet", Status: audit.StatusPass, ExitCode: 0, DurationMS: 10},
 		},
 		Risk: audit.RiskSummary{
@@ -43,6 +43,12 @@ func TestMarkdownIncludesDecisionEvidenceAndLimitations(t *testing.T) {
 	} {
 		if !strings.Contains(report, expected) {
 			t.Fatalf("Markdown() missing %q\n%s", expected, report)
+		}
+	}
+
+	for lineNumber, line := range strings.Split(report, "\n") {
+		if strings.TrimRight(line, " \t") != line {
+			t.Fatalf("Markdown() line %d has trailing whitespace: %q", lineNumber+1, line)
 		}
 	}
 }

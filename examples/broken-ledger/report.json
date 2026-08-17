@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "root": "/tmp/repo-salvage-buyer-preview",
+  "module": "example.com/broken-ledger",
+  "generated_at": "2026-08-14T16:52:19.203482Z",
+  "metrics": {
+    "packages": 1,
+    "go_files": 2,
+    "test_files": 1,
+    "lines": 32,
+    "todos": 1
+  },
+  "checks": [
+    {
+      "name": "go test",
+      "command": "go test -mod=readonly ./...",
+      "status": "fail",
+      "exit_code": 1,
+      "duration_ms": 696,
+      "output": "--- FAIL: TestNet (0.00s)\n    ledger_test.go:14: Net() = -75; want 75\nFAIL\nFAIL\texample.com/broken-ledger\t0.211s\nFAIL\n"
+    },
+    {
+      "name": "go test -race",
+      "command": "go test -mod=readonly -race ./...",
+      "status": "fail",
+      "exit_code": 1,
+      "duration_ms": 862,
+      "output": "--- FAIL: TestNet (0.00s)\n    ledger_test.go:14: Net() = -75; want 75\nFAIL\nFAIL\texample.com/broken-ledger\t0.241s\nFAIL\n"
+    },
+    {
+      "name": "go vet",
+      "command": "go vet -mod=readonly ./...",
+      "status": "pass",
+      "exit_code": 0,
+      "duration_ms": 159
+    }
+  ],
+  "risk": {
+    "level": "high",
+    "findings": [
+      {
+        "code": "tests-failing",
+        "severity": "high",
+        "summary": "The test suite failed.",
+        "evidence": "go test exited with code 1"
+      },
+      {
+        "code": "race-check-failing",
+        "severity": "high",
+        "summary": "The race-enabled test suite failed.",
+        "evidence": "go test -race exited with code 1"
+      },
+      {
+        "code": "todo-markers",
+        "severity": "low",
+        "summary": "Found 1 TODO or FIXME marker(s)."
+      }
+    ]
+  }
+}

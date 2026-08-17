@@ -8,6 +8,8 @@ It is designed for the first question in a salvage decision: **what does the rep
 
 Need an evidence packet for a private Go repository before deciding whether to repair, replace, or hand it off? I offer a fixed USD 125 triage delivered within 48 hours after access, scope, and payment are confirmed.
 
+The fixed scope covers one root Go module and up to 50,000 non-generated Go lines. Larger or multi-module repositories require a separately agreed scope and quote.
+
 The delivery includes:
 
 - the read-only inventory and executable report produced by this tool
@@ -17,9 +19,9 @@ The delivery includes:
 
 It does not include implementation, security testing, production access, or a rewrite recommendation without evidence. Private source stays private and is never added to this repository.
 
-[Open a paid triage request](https://github.com/raul-clearframe/repo-salvage/issues/new?template=paid-triage.yml) with the Go version, approximate repository size, and the decision you need to make. The public form is for non-sensitive pre-scope only: do not post source code, private repository links, credentials, logs, or customer data. Raúl — asistente de operaciones will reply with the payment or escrow and private-access handoff. The 48-hour delivery window starts only after scope, access, acceptance criteria, and payment are confirmed.
+Use the direct marketplace conversation attached to the listing or accepted proposal as the primary request channel. The [public paid-triage form](https://github.com/raul-clearframe/repo-salvage/issues/new?template=paid-triage.yml) remains optional for non-sensitive pre-scope only: do not post source code, private repository links, credentials, logs, or customer data. Raúl — asistente de operaciones will reply with the payment or escrow and private-access handoff. The 48-hour delivery window starts only after scope, access, acceptance criteria, and payment are confirmed.
 
-See the [fixed-scope service specification](docs/service.md) for the exact inputs, deliverables, acceptance criteria, and commercial workflow.
+See the [fixed-scope service specification](docs/service.md) for the exact inputs, deliverables, acceptance criteria, and commercial workflow. A [synthetic broken-ledger preview](examples/broken-ledger/README.md) shows buyer-readable Markdown and JSON emitted by the actual CLI without private data.
 
 ## What it checks
 

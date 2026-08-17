@@ -19,6 +19,56 @@ jobs:
       - run: go test ./...
       - run: go test -race ./...
       - run: go vet ./...
+      - name: Verify buyer preview fixture and normalized reports
+        run: |
+          preview_check_dir="$(mktemp -d)"
+          trap 'rm -rf "$preview_check_dir"' EXIT
+
+          set +e
+          fixture_output="$(cd examples/broken-ledger/fixture && go test ./... 2>&1)"
+          fixture_status=$?
+          set -e
+
+          if [ "$fixture_status" -eq 0 ]; then
+            echo "expected the synthetic fixture test to fail"
+            exit 1
+          fi
+          printf '%s\n' "$fixture_output" | grep -F 'Net() = -75; want 75'
+
+          go run ./cmd/repo-salvage \
+            --format json \
+            --output "$preview_check_dir/generated.json" \
+            examples/broken-ledger/fixture
+          go run ./cmd/repo-salvage \
+            --output "$preview_check_dir/generated.md" \
+            examples/broken-ledger/fixture
+
+          jq -S '{schema_version, module, metrics, checks: [.checks[] | {name, status, exit_code}], risk}' \
+            examples/broken-ledger/report.json > "$preview_check_dir/committed.normalized.json"
+          jq -S '{schema_version, module, metrics, checks: [.checks[] | {name, status, exit_code}], risk}' \
+            "$preview_check_dir/generated.json" > "$preview_check_dir/generated.normalized.json"
+          diff -u "$preview_check_dir/committed.normalized.json" "$preview_check_dir/generated.normalized.json"
+
+          normalize_markdown() {
+            sed -E \
+              -e 's#^- Root: `[^`]+`$#- Root: `<root>`#' \
+              -e 's#^- Generated: `[^`]+`$#- Generated: `<generated>`#' \
+              -e 's#^(Exit code: `[0-9]+` · Duration:) `[0-9]+ ms`$#\1 `<duration>`#' \
+              -e 's/\([0-9]+([.][0-9]+)?s\)/(<duration>)/g' \
+              -e $'s/\t[0-9]+([.][0-9]+)?s$/\t<duration>/' \
+              "$1"
+          }
+          normalize_markdown examples/broken-ledger/report.md > "$preview_check_dir/committed.normalized.md"
+          normalize_markdown "$preview_check_dir/generated.md" > "$preview_check_dir/generated.normalized.md"
+          diff -u "$preview_check_dir/committed.normalized.md" "$preview_check_dir/generated.normalized.md"
+
+          jq -e '.root == "/tmp/repo-salvage-buyer-preview"' examples/broken-ledger/report.json > /dev/null
+          grep -Fqx -- '- Root: `/tmp/repo-salvage-buyer-preview`' examples/broken-ledger/report.md
+          if grep -Eq '(/Users/|/home/[^/]+/|[A-Za-z]:\\Users\\)' \
+            examples/broken-ledger/report.json examples/broken-ledger/report.md; then
+            echo "buyer preview contains a local home-directory path"
+            exit 1
+          fi
       - run: go test -coverprofile=coverage.out ./...
       - name: Require at least 80% statement coverage
         run: |
